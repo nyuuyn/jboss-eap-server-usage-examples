@@ -1,0 +1,28 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 11
+        uses: actions/setup-java@v4
+        with:
+          java-version: '11'
+          distribution: 'temurin'
+          # Caches ~/.m2/repository between runs keyed on pom.xml changes.
+          # Critical for this project: the WildFly Galleon feature pack is ~200 MB
+          # and would be re-downloaded on every run without caching.
+          cache: maven
+
+      - name: Build and provision
+        run: mvn install -DskipTests -B

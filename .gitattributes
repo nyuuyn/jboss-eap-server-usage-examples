@@ -1,0 +1,6 @@
+# Normalise all text files to LF in the repository
+* text=auto eol=lf
+
+# Force shell scripts to LF even on Windows checkouts
+*.sh text eol=lf
+*.bat text eol=crlf

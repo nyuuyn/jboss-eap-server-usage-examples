@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.example</groupId>
+        <artifactId>jboss-eap-server-usage-examples</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>jboss-eap-server-usage-examples-cli</artifactId>
+    <packaging>jar</packaging>
+
+    <name>WildFly Server Usage Examples - CLI Configuration</name>
+
+    <build>
+        <!-- Treat src/main/scripts as a resource root so CLI files land at the
+             root of the JAR – the server module unpacks them into target/scripts/. -->
+        <resources>
+            <resource>
+                <directory>src/main/scripts</directory>
+            </resource>
+        </resources>
+    </build>
+</project>

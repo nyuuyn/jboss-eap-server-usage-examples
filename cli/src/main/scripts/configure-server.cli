@@ -1,0 +1,3 @@
+# Adds a simple String binding to the WildFly naming subsystem.
+# The value is injected into the WAR via @Resource(lookup = "java:global/greeting").
+/subsystem=naming/binding="java:global/greeting":add(binding-type=simple, type=java.lang.String, value=world)

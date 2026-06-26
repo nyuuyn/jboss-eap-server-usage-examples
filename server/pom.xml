@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.example</groupId>
+        <artifactId>jboss-eap-server-usage-examples</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>jboss-eap-server-usage-examples-server</artifactId>
+    <packaging>pom</packaging>
+
+    <name>WildFly Server Usage Examples - Server</name>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.example</groupId>
+            <artifactId>jboss-eap-server-usage-examples-cli</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.example</groupId>
+            <artifactId>jboss-eap-server-usage-examples-ear</artifactId>
+            <type>ear</type>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <!--
+                        Copies the EAR from the local Maven repository into target/ so that
+                        wildfly-maven-plugin:package can pick it up via <filename>.
+                    -->
+                    <execution>
+                        <id>copy-ear-for-deployment</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>copy</goal>
+                        </goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>org.example</groupId>
+                                    <artifactId>jboss-eap-server-usage-examples-ear</artifactId>
+                                    <version>${project.version}</version>
+                                    <type>ear</type>
+                                    <outputDirectory>${project.build.directory}</outputDirectory>
+                                    <destFileName>jboss-eap-server-usage-examples.ear</destFileName>
+                                </artifactItem>
+                            </artifactItems>
+                        </configuration>
+                    </execution>
+                    <!--
+                        Unpacks CLI scripts from the cli module JAR into target/scripts/
+                        so they can be referenced by wildfly-maven-plugin <packaging-scripts>.
+                    -->
+                    <execution>
+                        <id>unpack-cli-scripts</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>unpack</goal>
+                        </goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>org.example</groupId>
+                                    <artifactId>jboss-eap-server-usage-examples-cli</artifactId>
+                                    <version>${project.version}</version>
+                                    <type>jar</type>
+                                    <outputDirectory>${project.build.directory}/scripts</outputDirectory>
+                                </artifactItem>
+                            </artifactItems>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!--
+                wildfly-maven-plugin:package (bound to the package phase):
+                  1. Provisions a trimmed WildFly server into target/server via Galleon
+                  2. Applies CLI scripts from the cli module (packaging-scripts)
+                  3. Deploys the EAR (resolved by <filename>)
+
+                Development workflow (from the root):
+                  mvn install -DskipTests          <- builds and installs all modules
+                  mvn wildfly:run    -pl server    <- provisions, starts, redeploys on changes
+                  mvn wildfly:shutdown -pl server  <- graceful shutdown
+            -->
+            <plugin>
+                <groupId>org.wildfly.plugins</groupId>
+                <artifactId>wildfly-maven-plugin</artifactId>
+                <configuration>
+                    <startupTimeout>60</startupTimeout>
+                    <filename>${project.build.directory}/jboss-eap-server-usage-examples.ear</filename>
+                    <feature-packs>
+                        <feature-pack>
+                            <location>org.wildfly:wildfly-galleon-pack:${version.wildfly}</location>
+                        </feature-pack>
+                    </feature-packs>
+                    <layers>
+                        <layer>jaxrs</layer>       <!-- Undertow + RESTEasy + ee base -->
+                        <layer>cdi</layer>         <!-- Weld CDI -->
+                        <layer>management</layer>  <!-- management HTTP API on :9990, required by wildfly:run -->
+                    </layers>
+                    <name>jboss-eap-server-usage-examples.ear</name>
+                    <packaging-scripts>
+                        <execution>
+                            <scripts>
+                                <script>${project.build.directory}/scripts/configure-server.cli</script>
+                            </scripts>
+                        </execution>
+                    </packaging-scripts>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>package</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
